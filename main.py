@@ -202,6 +202,19 @@ def is_single_emoji(text):
     return True
 
 
+def verify_candidates():
+    """Check every judged candidate is exactly one emoji.
+
+    Walks the candidate table and asserts each entry passes
+    is_single_emoji. A table with a two-character entry or a plain
+    letter in it is a programming error, so it raises instead of
+    letting the program judge or write a malformed candidate.
+    """
+    for emoji, name, case in candidates():
+        if not is_single_emoji(emoji):
+            raise ValueError("candidate %s is not exactly one emoji" % name)
+
+
 def write_entry(out_dir):
     """Write the winning emoji to entry.txt in out_dir, world-readable.
 
@@ -230,6 +243,9 @@ def write_entry(out_dir):
 
 def main():
     # MAKEFUN_OUTPUT_DIR is honoured when set; default is /output.
+    # Verify the judged table first: a malformed candidate must fail
+    # before anything is written, not after.
+    verify_candidates()
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     write_entry(out_dir)
 
